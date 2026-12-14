@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6학년 음악 졸업 시험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+:root{font-family:Arial,"Noto Sans KR",sans-serif;color:#202432;background:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;padding:20px}
+#app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.panel{background:white;border:1px solid #dce1eb;border-radius:16px;padding:18px;box-shadow:0 3px 12px #17213a0a}
+.center{text-align:center}.hidden{display:none!important}
+h1{font-size:clamp(24px,5vw,34px);margin:8px 0}
+h2{font-size:21px;margin:0 0 12px}
+.muted{color:#687187}.small{font-size:14px}
+label{display:block;font-weight:650;font-size:14px;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd2df;border-radius:10px;font-size:16px;background:white}
+button{font:inherit;cursor:pointer}
+.primary{background:#3157c8;color:white;border:0;border-radius:11px;padding:13px 18px;font-weight:700}
+.primary:disabled,.choice:disabled{opacity:.5;cursor:not-allowed}
+.choice{border:1px solid #cbd2df;border-radius:12px;padding:13px;text-align:left;width:100%;background:#fff;color:#202432}
+.choice.selected{border:2px solid #3157c8;background:#edf1ff}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.tag{display:inline-block;background:#eef1f7;border-radius:20px;padding:6px 10px;font-size:13px}
+.progress{height:8px;background:#e5e8f0;border-radius:20px;overflow:hidden}
+.progress>div{height:100%;background:#3157c8;transition:width .2s}
+.music-glyph{font-family:"Noto Music","Segoe UI Symbol",serif;font-size:78px;line-height:1.45;display:block;text-align:center}
+.music-glyph .rest-dot{display:inline-block;width:9px;height:9px;padding:0;margin:0;border-radius:50%;background:#111;vertical-align:baseline;transform:translate(-3px,-0.55em)}
+.staff-wrap{display:flex;justify-content:center;overflow:hidden;min-height:150px;align-items:center}
+#options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#review{display:flex;flex-direction:column;gap:14px}
+.review-item{border-bottom:1px solid #e2e5ec;padding-bottom:12px;display:flex;flex-direction:column;gap:5px}
+@media(max-width:520px){body{padding:12px}#options{grid-template-columns:1fr}.row{gap:7px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="home" class="flex">
+  <div class="center" style="padding:12px 0">
+    <div style="font-size:42px">🎵</div>
+    <h1>6학년 음악 졸업 시험</h1>
+    <p class="muted">음악 시간에 배운 내용을 확인해 봅시다!</p>
+  </div>
+  <div class="panel">
+    <h2>학생 정보 입력</h2>
+    <label for="className">반</label>
+    <select id="className">
+      <option value="">반을 선택하세요</option>
+      <option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option>
+      <option>6반</option><option>7반</option><option>8반</option><option>9반</option><option>10반</option>
+    </select>
+    <label for="number">번호</label>
+    <input id="number" type="number" min="1" max="70" placeholder="번호를 입력하세요">
+    <label for="studentName">이름</label>
+    <input id="studentName" maxlength="20" placeholder="이름을 입력하세요">
+    <p id="homeError" class="small" style="color:#c03945" aria-live="polite"></p>
+    <button id="start" class="primary" style="width:100%">시험 시작하기</button>
+  </div>
+  <div class="panel">
+    <h2>시험 안내</h2>
+    <div class="row"><span class="muted">문항 수</span><b>총 20문항</b></div>
+    <div class="row" style="margin-top:8px"><span class="muted">시험 시간</span><b>5분</b></div>
+    <div class="row" style="margin-top:8px"><span class="muted">도전 기회</span><b>최대 3회</b></div>
+    <div class="row" style="margin-top:8px"><span class="muted">총점</span><b>100점</b></div>
+    <p class="small muted">음표·쉼표 10문항, 계이름 7문항, 빠르기말 3문항이 출제됩니다.</p>
+  </div>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:12px">
+    <span id="studentTag" class="tag"></span><span id="attemptTag" class="tag"></span><b id="timer">05:00</b>
+  </div>
+  <div class="progress"><div id="progress" style="width:0%"></div></div>
+  <div class="row" style="justify-content:space-between;margin:10px 0" >
+    <span id="category" class="muted small">음표와 쉼표</span><span id="count" class="muted small">1 / 20</span>
+  </div>
+  <div class="panel">
+    <h2 id="question" class="center" style="line-height:1.5"></h2>
+    <div id="visual" class="staff-wrap"></div>
+    <div id="options"></div>
+  </div>
+  <div class="row">
+    <button id="prev" class="choice" style="text-align:center">이전</button>
+    <button id="next" class="primary">다음 문제</button>
+  </div>
+  <p class="small muted center">답을 선택한 뒤 다음 문제로 이동하세요. 마지막 문제에서 제출할 수 있습니다.</p>
+</section>
+
+<section id="result" class="hidden">
+  <div class="panel center" style="padding:26px 18px">
+    <div style="font-size:42px">🏅</div>
+    <h2>시험이 끝났습니다!</h2>
+    <div id="score" style="font-size:54px;font-weight:800;color:#3157c8;margin:12px">0점</div>
+    <div id="resultDetail" class="muted small"></div>
+    <div id="sendStatus" class="small" style="margin-top:12px" aria-live="polite"></div>
+  </div>
+  <div class="panel">
+    <h2>문제별 결과</h2>
+    <div id="review"></div>
+  </div>
+  <button id="again" class="primary" style="width:100%">다음 도전하기</button>
+  <p id="finished" class="muted small center"></p>
+</section>
+</div>
+
+<script>
+(() => {
+  // 교사용 Google Apps Script 웹 앱 URL을 배포한 뒤 아래 따옴표 안에 붙여넣으세요.
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbwot6y9APN-fAeJwcMEI4Hx2Q6y8mcFprfRY1Zf2gDqleTDTculIyCW2PXJ0NJ7bSBj6g/exec";
+
+  const $ = id => document.getElementById(id);
+  const screens = ["home","quiz","result"];
+  const show = id => screens.forEach(x => $(x).classList.toggle("hidden",x !== id));
+  const shuffle = arr => {
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+  };
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const unique = arr => [...new Set(arr)];
+  const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const rhythms = [
+    {name:"온음표",glyph:"𝅝",beats:4},{name:"온쉼표",glyph:"𝄻",beats:4},
+    {name:"2분음표",glyph:"𝅗𝅥",beats:2},{name:"2분쉼표",glyph:"𝄼",beats:2},
+    {name:"점2분음표",glyph:"𝅗𝅥.",beats:3},{name:"점2분쉼표",glyph:"𝄼.",beats:3},
+    {name:"4분음표",glyph:"𝅘𝅥",beats:1},{name:"4분쉼표",glyph:"𝄽",beats:1},
+    {name:"점4분음표",glyph:"𝅘𝅥.",beats:1.5},{name:"점4분쉼표",glyph:"𝄽.",beats:1.5},
+    {name:"8분음표",glyph:"𝅘𝅥𝅮",beats:.5},{name:"8분쉼표",glyph:"𝄾",beats:.5},
+    {name:"점8분음표",glyph:"𝅘𝅥𝅮.",beats:.75},{name:"점8분쉼표",glyph:"𝄾.",beats:.75},
+    {name:"16분음표",glyph:"𝅘𝅥𝅯",beats:.25},{name:"16분쉼표",glyph:"𝄿",beats:.25}
+  ];
+  const beatText={4:"4박",3:"3박",2:"2박",1.5:"1과 1/2박",1:"1박",.75:"3/4박",.5:"1/2박",.25:"1/4박"};
+  const tempos=[
+    {name:"라르고 (Largo)",meaning:"매우 느리게",speed:1},
+    {name:"안단테 (Andante)",meaning:"느리게",speed:2},
+    {name:"안단티노 (Andantino)",meaning:"조금 느리게",speed:3},
+    {name:"모데라토 (Moderato)",meaning:"보통 빠르기로",speed:4},
+    {name:"알레그레토 (Allegretto)",meaning:"조금 빠르게",speed:5},
+    {name:"알레그로 (Allegro)",meaning:"빠르게",speed:6},
+    {name:"프레스토 (Presto)",meaning:"매우 빠르게",speed:7}
+  ];
+  const pitches=[
+    {name:"도",step:0},{name:"레",step:1},{name:"미",step:2},{name:"파",step:3},
+    {name:"솔",step:4},{name:"라",step:5},{name:"시",step:6},{name:"높은 도",step:7}
+  ];
+
+  let student=null,attempt=1,questions=[],answers=[],index=0,remaining=300,timer=null,finished=false;
+
+  function keyForStudent(){return "musicGrad_"+student.cls+"_"+student.num+"_"+student.name;}
+  function localCount(){try{return Number(localStorage.getItem(keyForStudent())||0);}catch(e){return 0;}}
+  function saveLocalCount(n){try{localStorage.setItem(keyForStudent(),String(n));}catch(e){}}
+
+  function makeRhythmQuestions(){
+    return shuffle(rhythms).slice(0,10).map(r=>{
+      const askName=Math.random()<.5;
+      let answer,options,prompt;
+      if(askName){
+        answer=r.name;
+        options=shuffle([r.name,...shuffle(rhythms.filter(x=>x.name!==r.name)).slice(0,3).map(x=>x.name)]);
+        prompt="다음 기호의 이름은 무엇일까요?";
+      }else{
+        answer=beatText[r.beats];
+        const otherBeats=unique(rhythms.map(x=>x.beats)).filter(x=>x!==r.beats);
+        options=shuffle([r.beats,...shuffle(otherBeats).slice(0,3)].map(x=>beatText[x]));
+        prompt="다음 기호는 몇 박일까요?";
+      }
+      const isDottedRest=r.name.includes("쉼표") && r.glyph.endsWith(".");
+      const glyphHTML=isDottedRest?`<span class="music-glyph">${r.glyph.slice(0,-1)}<span class="rest-dot"></span></span>`:`<span class="music-glyph">${r.glyph}</span>`;
+      return {category:"음표와 쉼표",prompt,visual:glyphHTML,options,answer,explain:`${r.name}은(는) ${beatText[r.beats]}입니다.`};
+    });
+  }
+
+  function staffSVG(p){
+    const y=180-p.step*10;
+    let lines="";
+    [80,100,120,140,160].forEach(v=>lines+=`<line x1="38" y1="${v}" x2="218" y2="${v}" stroke="#202432" stroke-width="1.5"/>`);
+    const ledger=p.step===0?'<line x1="96" y1="180" x2="158" y2="180" stroke="#202432" stroke-width="1.5"/>':"";
+    return `<svg viewBox="0 0 250 215" width="250" height="215" role="img" aria-label="높은음자리표 오선"><text x="42" y="157" font-size="90" font-family="'Noto Music',serif" fill="#202432">𝄞</text>${lines}${ledger}<ellipse cx="128" cy="${y}" rx="10" ry="7" transform="rotate(-20 128 ${y})" fill="#202432"/></svg>`;
+  }
+
+  function makePitchQuestions(){
+    return shuffle(pitches).slice(0,7).map(p=>{
+      const options=shuffle([p.name,...shuffle(pitches.filter(x=>x.name!==p.name)).slice(0,3).map(x=>x.name)]);
+      return {category:"계이름",prompt:"오선 위의 음표가 나타내는 계이름은 무엇일까요?",visual:staffSVG(p),options,answer:p.name,explain:`이 음표의 계이름은 ${p.name}입니다.`};
+    });
+  }
+
+  function makeTempoQuestions(){
+    const a=shuffle(tempos);
+    const target=a[0];
+    const q1={category:"빠르기말",prompt:`${target.name}의 뜻은 무엇일까요?`,visual:"",options:shuffle([target.meaning,...shuffle(tempos.filter(x=>x!==target)).slice(0,3).map(x=>x.meaning)]),answer:target.meaning,explain:`${target.name}은(는) ${target.meaning}라는 뜻입니다.`};
+
+    const pair=shuffle(tempos).slice(0,4);
+    const fastest=pair.reduce((x,y)=>x.speed>y.speed?x:y);
+    const q2={category:"빠르기말",prompt:"다음 중 가장 빠르게 연주하라는 뜻의 빠르기말은 무엇일까요?",visual:"",options:shuffle(pair.map(x=>x.name)),answer:fastest.name,explain:`${fastest.name}이(가) 보기 중 가장 빠른 빠르기말입니다.`};
+
+    const pair2=shuffle(tempos).slice(0,4);
+    const slowest=pair2.reduce((x,y)=>x.speed<y.speed?x:y);
+    const q3={category:"빠르기말",prompt:"다음 중 가장 느리게 연주하라는 뜻의 빠르기말은 무엇일까요?",visual:"",options:shuffle(pair2.map(x=>x.name)),answer:slowest.name,explain:`${slowest.name}이(가) 보기 중 가장 느린 빠르기말입니다.`};
+    return [q1,q2,q3];
+  }
+
+  function makeQuestions(){return shuffle([...makeRhythmQuestions(),...makePitchQuestions(),...makeTempoQuestions()]);}
+
+  function begin(){
+    const cls=$("className").value,num=$("number").value.trim(),name=$("studentName").value.trim();
+    if(!cls||!num||!name){$("homeError").textContent="반, 번호, 이름을 모두 입력해 주세요.";return;}
+    if(!Number.isInteger(Number(num))||Number(num)<1||Number(num)>70){$("homeError").textContent="번호를 다시 확인해 주세요.";return;}
+    student={cls,num,name};
+    const count=localCount();
+    if(count>=3){$("homeError").textContent="이 학생은 이미 3회 도전했습니다.";return;}
+    attempt=count+1;questions=makeQuestions();answers=Array(20).fill(null);index=0;remaining=300;finished=false;
+    $("studentTag").textContent=`${cls} · ${num}번 ${name}`;
+    $("attemptTag").textContent=`${attempt}회차 도전`;
+    show("quiz");renderQuestion();startTimer();
+  }
+
+  function startTimer(){
+    clearInterval(timer);updateTimer();
+    timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);finish(true);}},1000);
+  }
+  function updateTimer(){
+    const m=Math.floor(remaining/60),s=remaining%60;
+    $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    $("timer").style.color=remaining<=30?"#c03945":"#202432";
+  }
+
+  function renderQuestion(){
+    const q=questions[index];
+    $("category").textContent=q.category;
+    $("count").textContent=`${index+1} / 20`;
+    $("progress").style.width=`${(index+1)/20*100}%`;
+    $("question").textContent=q.prompt;
+    $("visual").innerHTML=q.visual||"";
+    $("options").innerHTML="";
+    q.options.forEach(opt=>{
+      const b=document.createElement("button");
+      b.className="choice"+(answers[index]===opt?" selected":"");
+      b.textContent=opt;
+      b.addEventListener("click",()=>{answers[index]=opt;renderQuestion();});
+      $("options").appendChild(b);
+    });
+    $("prev").disabled=index===0;
+    $("next").textContent=index===19?"시험 제출하기":"다음 문제";
+  }
+
+  function finish(timeup){
+    if(finished)return;
+    finished=true;clearInterval(timer);
+    const correct=questions.reduce((n,q,i)=>n+(answers[i]===q.answer?1:0),0);
+    const score=correct*5;
+    saveLocalCount(attempt);
+    $("score").textContent=score+"점";
+    $("resultDetail").textContent=`${correct}개 정답 / 20문항 · ${attempt}회차${timeup?" · 시간 종료":""}`;
+    $("review").innerHTML="";
+    questions.forEach((q,i)=>{
+      const ok=answers[i]===q.answer;
+      const item=document.createElement("div");
+      item.className="review-item";
+      item.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>${i+1}. ${escapeHTML(q.prompt)}</b><b style="color:${ok?"#16834a":"#c03945"}">${ok?"정답":"오답"}</b></div>
+      ${q.visual?`<div class="center">${q.visual}</div>`:""}
+      <div class="small">내 답: ${escapeHTML(answers[i]===null?"미응답":answers[i])}</div>
+      <div class="small">정답: <b>${escapeHTML(q.answer)}</b></div>
+      <div class="small muted">${escapeHTML(q.explain)}</div>`;
+      $("review").appendChild(item);
+    });
+    $("sendStatus").textContent="점수 전송 요청을 준비하고 있습니다.";
+    show("result");
+    submitScore(score,correct,timeup);
+    const left=3-attempt;
+    $("again").classList.toggle("hidden",left<=0);
+    $("finished").textContent=left>0?`남은 도전 기회: ${left}회`:"모든 도전 기회를 사용했습니다.";
+  }
+
+  async function submitScore(score,correct,timeup){
+    if(!ENDPOINT.startsWith("https://script.google.com/")){
+      $("sendStatus").textContent="교사용 스프레드시트 주소가 아직 설정되지 않았습니다. 점수는 이 화면에서 확인할 수 있습니다.";
+      return;
+    }
+    const payload={
+      class:student.cls,number:student.num,name:student.name,attempt,score,correct,total:20,timeUp:timeup,
+      answers:questions.map((q,i)=>({question:q.prompt,answer:answers[i]||"미응답",correctAnswer:q.answer,correct:answers[i]===q.answer}))
+    };
+    try{
+      await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      $("sendStatus").textContent="점수 전송 요청을 보냈습니다. 교사용 스프레드시트에서 기록을 확인해 주세요.";
+    }catch(e){
+      $("sendStatus").textContent="점수 전송에 실패했을 수 있습니다. 교사용 스프레드시트의 기록을 확인해 주세요.";
+    }
+  }
+
+  $("start").addEventListener("click",begin);
+  $("prev").addEventListener("click",()=>{if(index>0){index--;renderQuestion();}});
+  $("next").addEventListener("click",()=>{if(index<19){index++;renderQuestion();}else finish(false);});
+  $("again").addEventListener("click",()=>{if(localCount()<3)begin();});
+})();
+</script>
+</body>
+</html>
